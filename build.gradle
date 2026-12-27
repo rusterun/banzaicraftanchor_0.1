@@ -1,0 +1,51 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+
+group = 'com.banzaicraft'
+version = project.mod_version
+
+base {
+    archivesName = project.mod_id
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        client2 {
+            client()
+            programArgument '--username'
+            programArgument 'Dev132'
+            gameDirectory.set(project.file('run2'))
+        }
+    }
+
+    mods {
+        "${project.mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    // Sable — физика кораблей (sub-level). Оба jar'а лежат в libs/.
+    compileOnly files('libs/sable-neoforge-1.21.1-2.0.7.jar')
+    compileOnly files('libs/sable-companion-common-1.21.1-1.6.0.jar')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

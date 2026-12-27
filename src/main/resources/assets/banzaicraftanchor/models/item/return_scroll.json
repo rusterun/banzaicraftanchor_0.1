@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "banzaicraftanchor:item/return_scroll"
+  }
+}

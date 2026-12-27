@@ -1,0 +1,16 @@
+{
+  "block.banzaicraftanchor.ship_anchor": "Якорь корабля",
+  "item.banzaicraftanchor.ship_anchor": "Якорь корабля",
+  "item.banzaicraftanchor.return_scroll": "Свиток возврата на корабль",
+  "item.banzaicraftanchor.return_scroll.tooltip": "Переносит на корабль, где установлен Якорь корабля.",
+  "itemGroup.banzaicraftanchor": "BanzaiCraft: Якорь корабля",
+  "message.banzaicraftanchor.not_on_ship": "Якорь не на корабле. Поставьте его на корабль и нажмите ПКМ.",
+  "message.banzaicraftanchor.anchor_set": "Якорь корабля активирован. Ваша точка возрождения — здесь.",
+  "message.banzaicraftanchor.no_anchor": "Якорь корабля не найден.",
+  "message.banzaicraftanchor.teleported": "Вы перенесены на корабль.",
+  "message.banzaicraftanchor.welcome": "Добро пожаловать на корабль!",
+  "message.banzaicraftanchor.cmd.no_anchor": "Якорь корабля не установлен.",
+  "message.banzaicraftanchor.cmd.info": "Якорь корабля: %s @ %s %s %s",
+  "message.banzaicraftanchor.cmd.cleared": "Якорь корабля сброшен.",
+  "message.banzaicraftanchor.anchor_lost": "Якорь корабля пропал — точка возрождения сброшена."
+}

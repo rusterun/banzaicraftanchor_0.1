@@ -1,0 +1,16 @@
+{
+  "block.banzaicraftanchor.ship_anchor": "Ship Anchor",
+  "item.banzaicraftanchor.ship_anchor": "Ship Anchor",
+  "item.banzaicraftanchor.return_scroll": "Return Scroll",
+  "item.banzaicraftanchor.return_scroll.tooltip": "Teleports you back to the ship with the Ship Anchor.",
+  "itemGroup.banzaicraftanchor": "BanzaiCraft: Ship Anchor",
+  "message.banzaicraftanchor.not_on_ship": "This anchor is not on a ship. Place it on a ship and right-click.",
+  "message.banzaicraftanchor.anchor_set": "Ship Anchor activated. Your respawn point is here.",
+  "message.banzaicraftanchor.no_anchor": "Ship Anchor not found.",
+  "message.banzaicraftanchor.teleported": "You have been teleported to the ship.",
+  "message.banzaicraftanchor.welcome": "Welcome aboard!",
+  "message.banzaicraftanchor.cmd.no_anchor": "No Ship Anchor is set.",
+  "message.banzaicraftanchor.cmd.info": "Ship Anchor: %s @ %s %s %s",
+  "message.banzaicraftanchor.cmd.cleared": "Ship Anchor cleared.",
+  "message.banzaicraftanchor.anchor_lost": "The ship anchor is gone — respawn point reset."
+}
