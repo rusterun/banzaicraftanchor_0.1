@@ -2,23 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "PPP",
-    "PCP",
-    "PEP"
+    " P ",
+    " C ",
+    " E "
   ],
   "key": {
     "P": {
       "item": "minecraft:paper"
     },
     "C": {
-      "item": "minecraft:compass"
+      "item": "create:cogwheel"
     },
     "E": {
-      "item": "minecraft:ender_pearl"
+      "item": "aeronautics:white_envelope"
     }
   },
   "result": {
-    "id": "banzaicraftanchor:return_scroll",
+    "id": "banzaicraftanchor:anchor_wheel_scroll",
     "count": 1
   }
 }

@@ -25,10 +25,20 @@ public final class AnchorWheel {
         List<WheelEntry> result = new ArrayList<>();
 
         HubAnchorData hub = HubAnchorData.get(level);
-        if (hub.hasAnchor() && hub.dimension() != null && hub.trackingPoint() != null) {
+        if (hub.hasAnchor() && hub.dimension() != null && hub.position() != null) {
             ServerLevel hubLevel = level.getServer().getLevel(hub.dimension());
-            if (hubLevel != null && isValid(hubLevel, hub.trackingPoint())) {
-                result.add(WheelEntry.hub());
+            if (hubLevel != null) {
+                UUID hubPoint = hub.trackingPoint();
+                if (hubPoint == null) {
+                    // Хаб-якорь из старых сохранений (без точки Sable): создаём, если корабль сейчас загружен.
+                    hubPoint = ShipTeleport.createTrackingPoint(hubLevel, hub.position());
+                    if (hubPoint != null) {
+                        hub.setAnchor(hubLevel.dimension(), hub.position(), hubPoint);
+                    }
+                }
+                if (hubPoint != null && isValid(hubLevel, hubPoint)) {
+                    result.add(WheelEntry.hub());
+                }
             }
         }
 
