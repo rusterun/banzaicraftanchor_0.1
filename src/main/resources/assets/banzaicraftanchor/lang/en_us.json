@@ -12,5 +12,18 @@
   "message.banzaicraftanchor.cmd.no_anchor": "No Ship Anchor is set.",
   "message.banzaicraftanchor.cmd.info": "Ship Anchor: %s @ %s %s %s",
   "message.banzaicraftanchor.cmd.cleared": "Ship Anchor cleared.",
-  "message.banzaicraftanchor.anchor_lost": "The ship anchor is gone — respawn point reset."
+  "message.banzaicraftanchor.anchor_lost": "The ship anchor is gone — respawn point reset.",
+  "block.banzaicraftanchor.personal_anchor": "Personal Anchor",
+  "item.banzaicraftanchor.personal_anchor": "Personal Anchor",
+  "item.banzaicraftanchor.anchor_wheel_scroll": "Anchor Wheel Scroll",
+  "item.banzaicraftanchor.anchor_wheel_scroll.tooltip": "Opens the anchor wheel: teleport to any active anchor on the server.",
+  "message.banzaicraftanchor.personal.unbound": "This anchor is not bound to a player.",
+  "message.banzaicraftanchor.personal.not_owner": "This anchor belongs to %s.",
+  "message.banzaicraftanchor.personal.already_active": "This anchor is already active.",
+  "message.banzaicraftanchor.personal.activated": "Personal anchor activated.",
+  "message.banzaicraftanchor.personal.deactivated": "Your previous anchor has been deactivated.",
+  "message.banzaicraftanchor.no_anchors": "There are no active anchors.",
+  "gui.banzaicraftanchor.anchor_wheel.title": "Anchors",
+  "gui.banzaicraftanchor.anchor_wheel.hub": "Hub",
+  "gui.banzaicraftanchor.anchor_wheel.hint": "LMB — teleport, Esc — close"
 }

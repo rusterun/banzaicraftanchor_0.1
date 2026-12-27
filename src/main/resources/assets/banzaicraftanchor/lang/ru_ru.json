@@ -12,5 +12,18 @@
   "message.banzaicraftanchor.cmd.no_anchor": "Якорь корабля не установлен.",
   "message.banzaicraftanchor.cmd.info": "Якорь корабля: %s @ %s %s %s",
   "message.banzaicraftanchor.cmd.cleared": "Якорь корабля сброшен.",
-  "message.banzaicraftanchor.anchor_lost": "Якорь корабля пропал — точка возрождения сброшена."
+  "message.banzaicraftanchor.anchor_lost": "Якорь корабля пропал — точка возрождения сброшена.",
+  "block.banzaicraftanchor.personal_anchor": "Персональный якорь",
+  "item.banzaicraftanchor.personal_anchor": "Персональный якорь",
+  "item.banzaicraftanchor.anchor_wheel_scroll": "Свиток якорей",
+  "item.banzaicraftanchor.anchor_wheel_scroll.tooltip": "Открывает колесо якорей: телепорт на любой активный якорь сервера.",
+  "message.banzaicraftanchor.personal.unbound": "Этот якорь не привязан к игроку.",
+  "message.banzaicraftanchor.personal.not_owner": "Этот якорь принадлежит игроку %s.",
+  "message.banzaicraftanchor.personal.already_active": "Этот якорь уже активен.",
+  "message.banzaicraftanchor.personal.activated": "Персональный якорь активирован.",
+  "message.banzaicraftanchor.personal.deactivated": "Ваш предыдущий якорь деактивирован.",
+  "message.banzaicraftanchor.no_anchors": "Нет активных якорей.",
+  "gui.banzaicraftanchor.anchor_wheel.title": "Якоря",
+  "gui.banzaicraftanchor.anchor_wheel.hub": "Хаб",
+  "gui.banzaicraftanchor.anchor_wheel.hint": "ЛКМ — телепорт, Esc — закрыть"
 }

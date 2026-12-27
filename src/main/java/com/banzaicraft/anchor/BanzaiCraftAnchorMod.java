@@ -11,6 +11,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.banzaicraft.anchor.network.AnchorNetwork;
 
 @Mod(BanzaiCraftAnchorMod.MODID)
 public final class BanzaiCraftAnchorMod {
@@ -20,8 +21,10 @@ public final class BanzaiCraftAnchorMod {
 
     public BanzaiCraftAnchorMod(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.BLOCKS.register(modEventBus);
+        ModBlocks.BLOCK_ENTITIES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModTabs.TABS.register(modEventBus);
+        modEventBus.addListener(AnchorNetwork::register);
 
         NeoForge.EVENT_BUS.addListener(AnchorEvents::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(AnchorEvents::onRegisterCommands);

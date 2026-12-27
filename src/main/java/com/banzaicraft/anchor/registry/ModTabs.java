@@ -23,6 +23,8 @@ public final class ModTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.SHIP_ANCHOR.get());
                         output.accept(ModItems.RETURN_SCROLL.get());
+                        output.accept(ModItems.PERSONAL_ANCHOR.get());
+                        output.accept(ModItems.ANCHOR_WHEEL_SCROLL.get());
                     })
                     .build());
 }

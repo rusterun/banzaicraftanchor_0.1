@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "banzaicraftanchor:ship_anchor"
+    "banzaicraftanchor:ship_anchor",
+    "banzaicraftanchor:personal_anchor"
   ]
 }

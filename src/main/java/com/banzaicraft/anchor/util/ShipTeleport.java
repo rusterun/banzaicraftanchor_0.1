@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
-
+import com.banzaicraft.anchor.data.PersonalAnchorData;
 import java.util.UUID;
 
 /**
@@ -105,5 +105,29 @@ public final class ShipTeleport {
 
         TeleportFx.arrival(player, anchorLevel, world);
         return true;
+    }
+    /**
+     * Телепорт на персональный якорь игрока ownerId (та же логика точек Sable, работает и для непрогруженного корабля).
+     */
+    public static boolean teleportToPersonalAnchor(ServerPlayer player, UUID ownerId) {
+        if (!(player.level() instanceof ServerLevel currentLevel)) {
+            return false;
+        }
+        PersonalAnchorData data = PersonalAnchorData.get(currentLevel);
+        PersonalAnchorData.Entry entry = data.get(ownerId);
+        if (entry == null || entry.trackingPoint() == null) {
+            return false;
+        }
+        ServerLevel anchorLevel = currentLevel.getServer().getLevel(entry.dimension());
+        if (anchorLevel == null) {
+            return false;
+        }
+        TrackingPoint point = SubLevelTrackingPointSavedData.getOrLoad(anchorLevel).getTrackingPoint(entry.trackingPoint());
+        if (point == null || !point.inSubLevel()) {
+            // Корабль с якорем разобран — запись больше не действительна.
+            data.remove(ownerId);
+            return false;
+        }
+        return teleportToTrackingPoint(player, anchorLevel, entry.trackingPoint());
     }
 }
