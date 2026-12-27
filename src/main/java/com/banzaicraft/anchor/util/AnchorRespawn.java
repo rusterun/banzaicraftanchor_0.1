@@ -12,7 +12,11 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.level.block.state.BlockState;
-
+import com.banzaicraft.anchor.data.HubAnchorData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
+import net.minecraft.world.level.Level;
 import java.util.UUID;
 
 /**
@@ -72,5 +76,50 @@ public final class AnchorRespawn {
         BlockPos spawn = overworld.getSharedSpawnPos();
         player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
                 overworld.getSharedSpawnAngle(), 0.0F);
+    }
+
+    /**
+     * Ставит игроку точку респавна на якорь, как только корабль прогрузится.
+     * Sable создаёт tracking point респавна только для загруженного sub-level,
+     * поэтому после телепорта на далёкий корабль ждём загрузки (до 10 секунд).
+     */
+    public static void scheduleRespawnSetup(ServerPlayer player, ResourceKey<Level> dimension, BlockPos anchorPos, float yaw) {
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return;
+        }
+        scheduleRespawnSetup(server, player.getUUID(), dimension, anchorPos, yaw, 20);
+    }
+
+    private static void scheduleRespawnSetup(MinecraftServer server, UUID playerId, ResourceKey<Level> dimension,
+                                             BlockPos anchorPos, float yaw, int attemptsLeft) {
+        server.tell(new TickTask(10, () -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+            if (player == null) {
+                return;
+            }
+            if (!(player.level() instanceof ServerLevel playerLevel) || !playerLevel.dimension().equals(dimension)) {
+                return; // игрок уже не в том измерении — не ставим респавн по «сырым» координатам плота
+            }
+            ServerLevel level = server.getLevel(dimension);
+            if (level == null) {
+                return;
+            }
+
+            HubAnchorData data = HubAnchorData.get(level);
+            if (!data.hasAnchor() || !dimension.equals(data.dimension()) || !anchorPos.equals(data.position())) {
+                return; // якорь уже другой или сброшен
+            }
+
+            if (Sable.HELPER.getContaining(level, anchorPos) == null) {
+                if (attemptsLeft > 0) {
+                    scheduleRespawnSetup(server, playerId, dimension, anchorPos, yaw, attemptsLeft - 1);
+                }
+                return;
+            }
+
+            // Корабль загружен — Sable перехватит вызов и создаст точку респавна на корабле.
+            player.setRespawnPosition(dimension, anchorPos, yaw, true, true);
+        }));
     }
 }

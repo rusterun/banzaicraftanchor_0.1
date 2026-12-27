@@ -12,6 +12,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.UUID;
+
 /**
  * Серверные данные о текущем Якоре корабля (один на мир).
  * Хранятся в overworld, поэтому доступно из любого измерения.
@@ -21,11 +23,14 @@ public class HubAnchorData extends SavedData {
     private static final String DATA_ID = BanzaiCraftAnchorMod.MODID + "_hub_anchor";
     private static final String TAG_DIMENSION = "Dimension";
     private static final String TAG_POSITION = "Position";
+    private static final String TAG_TRACKING_POINT = "TrackingPoint";
 
     @Nullable
     private ResourceKey<Level> dimension;
     @Nullable
     private BlockPos position;
+    @Nullable
+    private UUID trackingPoint;
 
     public HubAnchorData() {
     }
@@ -44,6 +49,9 @@ public class HubAnchorData extends SavedData {
         if (dimId != null && tag.contains(TAG_POSITION)) {
             data.dimension = ResourceKey.create(Registries.DIMENSION, dimId);
             data.position = BlockPos.of(tag.getLong(TAG_POSITION));
+            if (tag.hasUUID(TAG_TRACKING_POINT)) {
+                data.trackingPoint = tag.getUUID(TAG_TRACKING_POINT);
+            }
         }
         return data;
     }
@@ -53,6 +61,9 @@ public class HubAnchorData extends SavedData {
         if (dimension != null && position != null) {
             tag.putString(TAG_DIMENSION, dimension.location().toString());
             tag.putLong(TAG_POSITION, position.asLong());
+            if (trackingPoint != null) {
+                tag.putUUID(TAG_TRACKING_POINT, trackingPoint);
+            }
         }
         return tag;
     }
@@ -71,9 +82,18 @@ public class HubAnchorData extends SavedData {
         return position;
     }
 
-    public void setAnchor(ResourceKey<Level> dimension, BlockPos position) {
+    @Nullable
+    public UUID trackingPoint() {
+        return trackingPoint;
+    }
+
+    /**
+     * trackingPoint — точка Sable на блоке над якорем; по ней телепорт находит корабль, даже если он не прогружен.
+     */
+    public void setAnchor(ResourceKey<Level> dimension, BlockPos position, @Nullable UUID trackingPoint) {
         this.dimension = dimension;
         this.position = position.immutable();
+        this.trackingPoint = trackingPoint;
         setDirty();
     }
 
@@ -87,6 +107,7 @@ public class HubAnchorData extends SavedData {
     public void clear() {
         this.dimension = null;
         this.position = null;
+        this.trackingPoint = null;
         setDirty();
     }
 }

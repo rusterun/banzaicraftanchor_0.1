@@ -1,14 +1,22 @@
 package com.banzaicraft.anchor.util;
 
+import com.banzaicraft.anchor.BanzaiCraftAnchorMod;
 import com.banzaicraft.anchor.data.HubAnchorData;
 import com.banzaicraft.anchor.fx.TeleportFx;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.mixinterface.player_freezing.PlayerFreezeExtension;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import dev.ryanhcode.sable.sublevel.tracking_points.SubLevelTrackingPointSavedData;
+import dev.ryanhcode.sable.sublevel.tracking_points.TrackingPoint;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
+import org.joml.Vector3dc;
+
+import java.util.UUID;
 
 /**
  * Перенос игрока на корабль, где стоит Якорь корабля.
@@ -19,7 +27,7 @@ public final class ShipTeleport {
     }
 
     /**
-     * @return true, если перенос получился (якорь найден и находится на корабле).
+     * @return true, если перенос получился (якорь найден и жив).
      */
     public static boolean teleportToAnchor(ServerPlayer player) {
         if (!(player.level() instanceof ServerLevel currentLevel)) {
@@ -37,28 +45,64 @@ public final class ShipTeleport {
             return false;
         }
 
-        // Блок якоря лежит внутри корабля (sub-level) — Sable скажет, какой это корабль.
-        SubLevel subLevel = Sable.HELPER.getContaining(anchorLevel, anchorPos);
-        if (subLevel == null) {
+        UUID trackingPointId = data.trackingPoint();
+        if (trackingPointId == null) {
+            // Якорь поставлен ещё в 0.1 (без точки Sable): создаём её, если корабль сейчас загружен.
+            trackingPointId = createTrackingPoint(anchorLevel, anchorPos);
+            if (trackingPointId == null) {
+                return false;
+            }
+            data.setAnchor(anchorLevel.dimension(), anchorPos, trackingPointId);
+        }
+
+        TrackingPoint point = SubLevelTrackingPointSavedData.getOrLoad(anchorLevel).getTrackingPoint(trackingPointId);
+        if (point == null || !point.inSubLevel()) {
+            // Корабль с якорем разобран — якоря больше нет.
+            data.clear();
             return false;
         }
 
-        // Локальная точка на корабле — блок над якорем (крышка, чтобы не спавниться в твёрдом блоке).
-        Vector3d local = new Vector3d(anchorPos.getX() + 0.5, anchorPos.getY() + 1.0, anchorPos.getZ() + 0.5);
-        // Где эта точка сейчас в мире (с учётом того, что корабль уплыл/повернулся).
-        Vector3d world = subLevel.logicalPose().transformPosition(local, new Vector3d());
+        return teleportToTrackingPoint(player, anchorLevel, trackingPointId);
+    }
+
+    /** Создаёт точку Sable на блоке над якорем. null — если корабль не загружен. */
+    public static UUID createTrackingPoint(ServerLevel level, BlockPos anchorPos) {
+        SubLevel subLevel = Sable.HELPER.getContaining(level, anchorPos);
+        if (!(subLevel instanceof ServerSubLevel serverSubLevel)) {
+            return null;
+        }
+        Vec3 local = new Vec3(anchorPos.getX() + 0.5, anchorPos.getY() + 1.0, anchorPos.getZ() + 0.5);
+        return SubLevelTrackingPointSavedData.getOrLoad(level).generateTrackingPoint(local, serverSubLevel);
+    }
+
+    /**
+     * Телепорт по точке Sable — тем же путём, что респавн на кровать корабля:
+     * позиция берётся из сохранённой позы корабля (работает и для непрогруженного),
+     * а игрок примораживается к кораблю и встаёт на палубу, как только sub-level прогрузится.
+     */
+    public static boolean teleportToTrackingPoint(ServerPlayer player, ServerLevel anchorLevel, UUID trackingPointId) {
+        SubLevelTrackingPointSavedData points = SubLevelTrackingPointSavedData.getOrLoad(anchorLevel);
+        SubLevelTrackingPointSavedData.TakenLoginPoint target = points.take(trackingPointId, false);
+        if (target == null) {
+            BanzaiCraftAnchorMod.LOGGER.warn("Anchor tracking point {} in {} could not be resolved",
+                    trackingPointId, anchorLevel.dimension().location());
+            return false;
+        }
+
+        Vector3dc position = target.position();
+        Vector3d world = new Vector3d(position.x(), position.y(), position.z());
 
         // Частицы и звук на месте, откуда уходим.
         TeleportFx.departure(player);
 
         player.teleportTo(anchorLevel, world.x, world.y, world.z, player.getYRot(), player.getXRot());
 
-        // Примораживаем игрока к кораблю, чтобы его не оторвало от палубы, если корабль движется.
-        if (player instanceof PlayerFreezeExtension freeze) {
-            freeze.sable$freezeTo(subLevel.getUniqueId(), local);
+        // Если корабль не загружен — Sable сам доставит игрока на палубу, когда прогрузится чанк с ним
+        // (sable$kick в тике ServerPlayer). Если загружен — сразу цепляемся к кораблю.
+        if (target.subLevelId() != null && target.localAnchor() != null && player instanceof PlayerFreezeExtension freeze) {
+            freeze.sable$freezeTo(target.subLevelId(), target.localAnchor());
         }
 
-        // Частицы и звук на месте прибытия.
         TeleportFx.arrival(player, anchorLevel, world);
         return true;
     }

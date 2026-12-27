@@ -13,6 +13,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import dev.ryanhcode.sable.sublevel.tracking_points.SubLevelTrackingPointSavedData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.phys.Vec3;
+import java.util.UUID;
 
 /**
  * Якорь корабля. ПКМ пустой рукой — сделать его точкой возрождения (и хабом для новых игроков).
@@ -32,24 +38,49 @@ public class ShipAnchorBlock extends Block {
             return InteractionResult.PASS;
         }
 
-        if (Sable.HELPER.getContaining(serverLevel, pos) == null) {
+        SubLevel subLevel = Sable.HELPER.getContaining(serverLevel, pos);
+        if (subLevel == null) {
             serverPlayer.displayClientMessage(
                     Component.translatable("message.banzaicraftanchor.not_on_ship").withStyle(ChatFormatting.RED),
                     true);
             return InteractionResult.CONSUME;
         }
 
+        HubAnchorData data = HubAnchorData.get(serverLevel);
+
+        // Старый якорь деактивируется — снимаем его точку Sable.
+        removeTrackingPoint(serverLevel, data);
+
+        // Точка Sable на блоке над якорем: как у кровати на корабле, её можно использовать и после выгрузки корабля.
+        UUID trackingPoint = null;
+        if (subLevel instanceof ServerSubLevel serverSubLevel) {
+            Vec3 local = new Vec3(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
+            trackingPoint = SubLevelTrackingPointSavedData.getOrLoad(serverLevel)
+                    .generateTrackingPoint(local, serverSubLevel);
+        }
+
         // Запоминаем якорь как хаб (последний поставленный побеждает).
-        HubAnchorData.get(serverLevel).setAnchor(serverLevel.dimension(), pos);
+        data.setAnchor(serverLevel.dimension(), pos, trackingPoint);
 
         // Sable перехватывает этот вызов и вместо координат мира запоминает точку на корабле.
-        // Если у тебя тут уже стоит pos.above() (правка коллизии) — оставь pos.above().
         serverPlayer.setRespawnPosition(serverLevel.dimension(), pos, serverPlayer.getYRot(), true, true);
 
         serverPlayer.displayClientMessage(
                 Component.translatable("message.banzaicraftanchor.anchor_set").withStyle(ChatFormatting.AQUA),
                 true);
         return InteractionResult.CONSUME;
+    }
+
+    private static void removeTrackingPoint(ServerLevel level, HubAnchorData data) {
+        UUID old = data.trackingPoint();
+        ResourceKey<Level> oldDim = data.dimension();
+        if (old == null || oldDim == null) {
+            return;
+        }
+        ServerLevel oldLevel = level.getServer().getLevel(oldDim);
+        if (oldLevel != null) {
+            SubLevelTrackingPointSavedData.getOrLoad(oldLevel).removeTrackingPoint(old);
+        }
     }
 
     @Override
@@ -59,8 +90,12 @@ public class ShipAnchorBlock extends Block {
             boolean wasAnchor = data.hasAnchor()
                     && serverLevel.dimension().equals(data.dimension())
                     && pos.equals(data.position());
-            data.clearIfMatches(serverLevel.dimension(), pos);
             if (wasAnchor) {
+                UUID trackingPoint = data.trackingPoint();
+                if (trackingPoint != null) {
+                    SubLevelTrackingPointSavedData.getOrLoad(serverLevel).removeTrackingPoint(trackingPoint);
+                }
+                data.clear();
                 clearRespawns(serverLevel, pos);
             }
         }

@@ -4,7 +4,6 @@ import com.banzaicraft.anchor.command.AnchorCommand;
 import com.banzaicraft.anchor.data.HubAnchorData;
 import com.banzaicraft.anchor.util.AnchorRespawn;
 import com.banzaicraft.anchor.util.ShipTeleport;
-import dev.ryanhcode.sable.Sable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -43,17 +42,17 @@ public final class AnchorEvents {
         if (anchorLevel == null || anchorPos == null) {
             return;
         }
-        if (Sable.HELPER.getContaining(anchorLevel, anchorPos) == null) {
+
+        // Телепорт по точке Sable — работает и для непрогруженного корабля.
+        if (!ShipTeleport.teleportToAnchor(player)) {
             return;
         }
 
-        // Sable запомнит точку на корабле как личную точку возрождения игрока.
-        player.setRespawnPosition(anchorLevel.dimension(), anchorPos, player.getYRot(), true, true);
+        player.displayClientMessage(
+                Component.translatable("message.banzaicraftanchor.welcome"), false);
 
-        if (ShipTeleport.teleportToAnchor(player)) {
-            player.displayClientMessage(
-                    Component.translatable("message.banzaicraftanchor.welcome"), false);
-        }
+        // Точку респавна Sable ставит только на загруженный корабль — поставим, когда он прогрузится.
+        AnchorRespawn.scheduleRespawnSetup(player, anchorLevel.dimension(), anchorPos, player.getYRot());
     }
 
     /**
